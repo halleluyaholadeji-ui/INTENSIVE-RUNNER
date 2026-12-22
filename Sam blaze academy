@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAM BLAZE ACADEMY - JAMB Lesson</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f4f6fb;color:#222}
+header{background:#0b2a6b;color:white;text-align:center;padding:40px 20px}
+header h1{margin:0;font-size:32px}
+header p{color:#ffd700;font-size:18px;font-weight:bold}
+.btn{background:#ffd700;color:#0b2a6b;padding:12px 25px;border:none;border-radius:25px;font-weight:bold;text-decoration:none;display:inline-block;margin-top:15px}
+section{padding:30px 20px;max-width:900px;margin:auto}
+h2{text-align:center;color:#0b2a6b}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px}
+.card{background:white;padding:25px 10px;text-align:center;border-radius:15px;box-shadow:0 2px 8px #ddd;font-weight:bold}
+.card span{font-size:35px;display:block;margin-bottom:10px}
+footer{background:#0b2a6b;color:white;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🔥 SAM BLAZE ACADEMY</h1>
+<p>JAMB LESSON</p>
+<p>Pass JAMB with confidence. Learn, Practice, Succeed!</p>
+<a class="btn" href="#subjects">Start Learning</a>
+</header>
+
+<section>
+<h2>Welcome to Sam Blaze Academy</h2>
+<p style="text-align:center">We help JAMB candidates prepare well with simple lessons, past questions and practice tests.</p>
+</section>
+
+<section id="subjects">
+<h2>Our Subjects</h2>
+<div class="subjects">
+<div class="card"><span>📖</span>Use of English</div>
+<div class="card"><span>➗</span>Mathematics</div>
+<div class="card"><span>🧬</span>Biology</div>
+<div class="card"><span>⚛️</span>Physics</div>
+<div class="card"><span>🧪</span>Chemistry</div>
+</div>
+</section>
+
+<section>
+<h2>Why Choose Us?</h2>
+<p>✅ Simple and clear teaching<br>
+✅ JAMB past questions<br>
+✅ Practice tests<br>
+✅ Affordable lesson fees</p>
+</section>
+
+<footer>
+<p>SAM BLAZE ACADEMY © 2026</p>
+<p>For admission, chat us on WhatsApp</p>
+</footer>
+
+</body>
+</html>
