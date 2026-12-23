@@ -1,60 +1,599 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAM BLAZE ACADEMY - JAMB Lesson</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>INTENSIVE RUNNER 3.9</title>
+
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#f4f6fb;color:#222}
-header{background:#0b2a6b;color:white;text-align:center;padding:40px 20px}
-header h1{margin:0;font-size:32px}
-header p{color:#ffd700;font-size:18px;font-weight:bold}
-.btn{background:#ffd700;color:#0b2a6b;padding:12px 25px;border:none;border-radius:25px;font-weight:bold;text-decoration:none;display:inline-block;margin-top:15px}
-section{padding:30px 20px;max-width:900px;margin:auto}
-h2{text-align:center;color:#0b2a6b}
-.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px}
-.card{background:white;padding:25px 10px;text-align:center;border-radius:15px;box-shadow:0 2px 8px #ddd;font-weight:bold}
-.card span{font-size:35px;display:block;margin-bottom:10px}
-footer{background:#0b2a6b;color:white;text-align:center;padding:20px}
+*{
+ margin:0;
+ padding:0;
+ box-sizing:border-box;
+}
+body{
+ background:#07121e;
+ color:white;
+ font-family:Arial,sans-serif;
+ overflow:hidden;
+ touch-action:none;
+}
+#game{
+ width:100vw;
+ height:100dvh;
+ display:block;
+ background:#182e42;
+}
+.hud{
+ position:fixed;
+ top:12px;
+ left:12px;
+ right:12px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ z-index:2;
+ pointer-events:none;
+}
+.hud button{
+ pointer-events:auto;
+ background:#087acb;
+ color:white;
+ border:2px solid white;
+ border-radius:12px;
+ padding:9px 15px;
+ font-size:22px;
+ font-weight:bold;
+}
+.counter{
+ background:#071725d9;
+ padding:10px 14px;
+ border-radius:12px;
+ font-size:20px;
+ font-weight:bold;
+}
+#overlay{
+ position:fixed;
+ inset:0;
+ z-index:5;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ text-align:center;
+ background:
+ linear-gradient(to bottom,#0005,#000c),
+ url("game-scene.png") center center/cover no-repeat;
+}
+#overlay h1{
+ color:#ffd22d;
+ font-size:32px;
+ text-shadow:3px 3px 8px black;
+ margin-bottom:15px;
+}
+#overlay p{
+ font-size:15px;
+ line-height:1.7;
+ padding:0 25px;
+ text-shadow:2px 2px 5px black;
+ margin-bottom:20px;
+}
+.action{
+ background:linear-gradient(#ffe477,#ffad00);
+ border:3px solid white;
+ border-radius:15px;
+ padding:16px 30px;
+ color:#182333;
+ font-size:19px;
+ font-weight:900;
+ box-shadow:0 5px 20px #0008;
+}
+#mobile{
+ position:fixed;
+ bottom:18px;
+ left:0;
+ right:0;
+ display:flex;
+ justify-content:space-around;
+ z-index:3;
+ pointer-events:none;
+}
+#mobile button{
+ pointer-events:auto;
+ width:55px;
+ height:55px;
+ border-radius:50%;
+ background:#ffffffb9;
+ border:2px solid white;
+ font-size:24px;
+}
+.hidden{display:none!important}
 </style>
 </head>
+
 <body>
 
-<header>
-<h1>🔥 SAM BLAZE ACADEMY</h1>
-<p>JAMB LESSON</p>
-<p>Pass JAMB with confidence. Learn, Practice, Succeed!</p>
-<a class="btn" href="#subjects">Start Learning</a>
-</header>
+<canvas id="game" width="480" height="800"></canvas>
 
-<section>
-<h2>Welcome to Sam Blaze Academy</h2>
-<p style="text-align:center">We help JAMB candidates prepare well with simple lessons, past questions and practice tests.</p>
-</section>
-
-<section id="subjects">
-<h2>Our Subjects</h2>
-<div class="subjects">
-<div class="card"><span>📖</span>Use of English</div>
-<div class="card"><span>➗</span>Mathematics</div>
-<div class="card"><span>🧬</span>Biology</div>
-<div class="card"><span>⚛️</span>Physics</div>
-<div class="card"><span>🧪</span>Chemistry</div>
+<div class="hud">
+ <button onclick="pauseGame()">Ⅱ</button>
+ <div class="counter">🏃 <span id="score">0</span></div>
+ <div class="counter">🪙 <span id="coins">0</span></div>
 </div>
-</section>
 
-<section>
-<h2>Why Choose Us?</h2>
-<p>✅ Simple and clear teaching<br>
-✅ JAMB past questions<br>
-✅ Practice tests<br>
-✅ Affordable lesson fees</p>
-</section>
+<div id="mobile">
+ <button onclick="move(-1)">⬅</button>
+ <button onclick="jump()">⬆</button>
+ <button onclick="slide()">⬇</button>
+ <button onclick="move(1)">➡</button>
+</div>
 
-<footer>
-<p>SAM BLAZE ACADEMY © 2026</p>
-<p>For admission, chat us on WhatsApp</p>
-</footer>
+<div id="overlay">
+ <h1>INTENSIVE RUNNER 3.9</h1>
+ <p>
+ Welcome to the ultimate railway running adventure!<br>
+ Avoid trains, collect gold coins and beat your high score.
+ </p>
+ <button class="action" onclick="startGame()">▶ START GAME</button>
+ <p style="margin-top:20px">
+ Swipe to move • Jump • Slide
+ </p>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let running=false;
+let paused=false;
+let score=0;
+let coins=0;
+let best=Number(localStorage.getItem("IR39BEST")||0);
+let frame=0;
+let speed=.007;
+let objects=[];
+let last=0;
+
+let player={
+ lane:1,
+ jump:0,
+ slide:0,
+ step:0
+};
+
+function hud(){
+ document.getElementById("score").textContent=score;
+ document.getElementById("coins").textContent=coins;
+}
+
+function sound(freq){
+ try{
+ let a=new(window.AudioContext||window.webkitAudioContext)();
+ let o=a.createOscillator();
+ let g=a.createGain();
+ o.frequency.value=freq;
+ g.gain.value=.04;
+ o.connect(g);
+ g.connect(a.destination);
+ o.start();
+ g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.12);
+ o.stop(a.currentTime+.12);
+ }catch(e){}
+}
+
+function move(d){
+ if(!running||paused)return;
+ player.lane=Math.max(0,Math.min(2,player.lane+d));
+ sound(250);
+}
+
+function jump(){
+ if(!running||paused||player.jump||player.slide)return;
+ player.jump=.001;
+ sound(500);
+}
+
+function slide(){
+ if(!running||paused||player.slide||player.jump)return;
+ player.slide=.001;
+ sound(160);
+}
+
+function startGame(){
+ score=0;
+ coins=0;
+ frame=0;
+ speed=.007;
+ objects=[];
+ player={lane:1,jump:0,slide:0,step:0};
+ running=true;
+ paused=false;
+ hud();
+ document.getElementById("overlay").classList.add("hidden");
+ last=performance.now();
+ requestAnimationFrame(loop);
+}
+
+function pauseGame(){
+ if(!running)return;
+ paused=!paused;
+
+ if(paused){
+  document.getElementById("overlay").innerHTML=
+  '<h1>GAME PAUSED</h1><button class="action" onclick="resumeGame()">RESUME GAME</button>';
+  document.getElementById("overlay").classList.remove("hidden");
+ }else{
+  resumeGame();
+ }
+}
+
+function resumeGame(){
+ paused=false;
+ document.getElementById("overlay").classList.add("hidden");
+ last=performance.now();
+ requestAnimationFrame(loop);
+}
+
+function gameOver(){
+ running=false;
+
+ if(score>best){
+  best=score;
+  localStorage.setItem("IR39BEST",best);
+ }
+
+ document.getElementById("overlay").innerHTML=`
+ <h1>GAME OVER</h1>
+ <p>YOUR SCORE: ${score}<br>
+ COINS: ${coins}<br>
+ BEST SCORE: ${best}</p>
+ <button class="action" onclick="startGame()">PLAY AGAIN</button>
+ `;
+ document.getElementById("overlay").classList.remove("hidden");
+ sound(100);
+}
+
+// Perspective
+function point(lane,z){
+ return {
+  x:240+(lane-1)*(65+z*260)*.67,
+  y:270+z*530,
+  s:.18+z*1.3
+ };
+}
+
+function background(){
+ let g=ctx.createLinearGradient(0,0,0,800);
+ g.addColorStop(0,"#1d4163");
+ g.addColorStop(.5,"#4d7785");
+ g.addColorStop(1,"#26333b");
+ ctx.fillStyle=g;
+ ctx.fillRect(0,0,480,800);
+
+ // Buildings
+ for(let i=0;i<15;i++){
+  let x=i*38-5;
+  let h=130+(i*47%190);
+  ctx.fillStyle=i%2?"#29435b":"#40586b";
+  ctx.fillRect(x,350-h,34,h+350);
+
+  for(let y=350-h+15;y<340;y+=25){
+   ctx.fillStyle="#e7bc6c";
+   ctx.fillRect(x+8,y,7,10);
+   ctx.fillRect(x+22,y,7,10);
+  }
+ }
+
+ // Railway road
+ ctx.fillStyle="#343b43";
+ ctx.beginPath();
+ ctx.moveTo(175,270);
+ ctx.lineTo(305,270);
+ ctx.lineTo(480,800);
+ ctx.lineTo(0,800);
+ ctx.fill();
+
+ // Rails
+ for(let lane=0;lane<3;lane++){
+  let a=point(lane,0);
+  let b=point(lane,1);
+
+  ctx.strokeStyle="#bdc6cb";
+  ctx.lineWidth=9;
+  ctx.beginPath();
+  ctx.moveTo(a.x-23,a.y);
+  ctx.lineTo(b.x-23,b.y);
+  ctx.moveTo(a.x+23,a.y);
+  ctx.lineTo(b.x+23,b.y);
+  ctx.stroke();
+
+  ctx.strokeStyle="#303944";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(a.x-23,a.y);
+  ctx.lineTo(b.x-23,b.y);
+  ctx.moveTo(a.x+23,a.y);
+  ctx.lineTo(b.x+23,b.y);
+  ctx.stroke();
+ }
+
+ // Sleepers
+ for(let i=0;i<24;i++){
+  let z=(i/24+frame*.003)%1;
+
+  for(let lane=0;lane<3;lane++){
+   let p=point(lane,z);
+   let w=24+z*105;
+   ctx.fillStyle="#71513a";
+   ctx.fillRect(p.x-w/2,p.y,w,7+z*8);
+  }
+ }
+}
+
+function drawTrain(o){
+ let p=point(o.lane,o.z);
+ let w=45*p.s+12;
+ let h=115*p.s+12;
+
+ ctx.fillStyle="#263f54";
+ ctx.fillRect(p.x-w/2,p.y-h,w,h);
+
+ let g=ctx.createLinearGradient(p.x-w/2,0,p.x+w/2,0);
+ g.addColorStop(0,"#5d788e");
+ g.addColorStop(.5,"#d5e2e8");
+ g.addColorStop(1,"#496277");
+ ctx.fillStyle=g;
+ ctx.fillRect(p.x-w/2+3,p.y-h,w-6,h);
+
+ ctx.fillStyle="#183047";
+ ctx.fillRect(p.x-w*.35,p.y-h*.85,w*.7,h*.25);
+
+ ctx.fillStyle="#ffdf8b";
+ ctx.fillRect(p.x-w*.35,p.y-h*.15,w*.22,5*p.s+2);
+ ctx.fillRect(p.x+w*.13,p.y-h*.15,w*.22,5*p.s+2);
+}
+
+function drawBarrier(o){
+ let p=point(o.lane,o.z);
+ let w=48*p.s+8;
+ let h=28*p.s+8;
+
+ ctx.fillStyle="#d84b2c";
+ ctx.fillRect(p.x-w/2,p.y-h,w,h);
+
+ ctx.save();
+ ctx.beginPath();
+ ctx.rect(p.x-w/2,p.y-h,w,h);
+ ctx.clip();
+ ctx.strokeStyle="white";
+ ctx.lineWidth=6;
+ for(let x=p.x-w;x<p.x+w*2;x+=20){
+  ctx.beginPath();
+  ctx.moveTo(x,p.y);
+  ctx.lineTo(x+25,p.y-h);
+  ctx.stroke();
+ }
+ ctx.restore();
+}
+
+function drawCoin(o){
+ let p=point(o.lane,o.z);
+ let r=5+p.s*9;
+
+ ctx.fillStyle="#b77a00";
+ ctx.beginPath();
+ ctx.arc(p.x,p.y,r+2,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#ffd21c";
+ ctx.beginPath();
+ ctx.arc(p.x,p.y,r,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.strokeStyle="#fff1a0";
+ ctx.lineWidth=2;
+ ctx.stroke();
+}
+
+function drawPower(o){
+ let p=point(o.lane,o.z);
+ let s=18+p.s*13;
+
+ ctx.fillStyle="#10bfe8";
+ ctx.fillRect(p.x-s,p.y-s,s*2,s*2);
+
+ ctx.fillStyle="white";
+ ctx.font="bold "+s+"px Arial";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.fillText(o.kind==="magnet"?"🧲":"🚀",p.x,p.y);
+}
+
+function drawPlayer(){
+ let p=point(player.lane,1);
+ let x=p.x;
+ let y=player.jump>0?
+ 570-Math.sin(player.jump*Math.PI)*130:570;
+
+ ctx.fillStyle="#111";
+ ctx.beginPath();
+ ctx.ellipse(x,625,28,9,0,0,Math.PI*2);
+ ctx.fill();
+
+ if(player.slide>0){
+  ctx.fillStyle="#e34d36";
+  ctx.fillRect(x-28,y-10,56,24);
+ }else{
+  let leg=Math.sin(player.step)*12;
+
+  ctx.strokeStyle="#172b45";
+  ctx.lineWidth=12;
+  ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.moveTo(x-9,y+10);
+  ctx.lineTo(x-13+leg,y+55);
+  ctx.moveTo(x+9,y+10);
+  ctx.lineTo(x+13-leg,y+55);
+  ctx.stroke();
+
+  ctx.fillStyle="#e34d36";
+  ctx.fillRect(x-19,y-34,38,50);
+
+  ctx.strokeStyle="#e5a176";
+  ctx.lineWidth=9;
+  ctx.beginPath();
+  ctx.moveTo(x-17,y-20);
+  ctx.lineTo(x-34,y+2);
+  ctx.moveTo(x+17,y-20);
+  ctx.lineTo(x+34,y+2);
+  ctx.stroke();
+ }
+
+ ctx.fillStyle="#e8a477";
+ ctx.beginPath();
+ ctx.arc(x,y-48,17,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#211b19";
+ ctx.beginPath();
+ ctx.arc(x,y-54,17,Math.PI,Math.PI*2);
+ ctx.fill();
+}
+
+function spawn(){
+ let lane=Math.floor(Math.random()*3);
+ let n=Math.random();
+
+ if(n<.3){
+  for(let i=0;i<7;i++){
+   objects.push({type:"coin",lane,z:-i*.09});
+  }
+ }else if(n<.75){
+  objects.push({
+   type:Math.random()<.5?"train":"barrier",
+   lane,z:0
+  });
+ }else{
+  objects.push({
+   type:"power",
+   lane,z:0,
+   kind:Math.random()<.5?"magnet":"jetpack"
+  });
+ }
+}
+
+function loop(now){
+ if(!running||paused)return;
+
+ let dt=Math.min((now-last)/16.67,2);
+ last=now;
+ frame+=dt;
+
+ background();
+
+ if(frame%85<dt)spawn();
+
+ speed=Math.min(.018,.007+score/150000);
+
+ for(let o of objects){
+  o.z+=speed*dt;
+
+  if(o.z>.84&&!o.hit&&o.lane===player.lane){
+
+   if(o.type==="coin"){
+    o.hit=true;
+    coins++;
+    sound(750);
+   }
+
+   else if(o.type==="power"){
+    o.hit=true;
+    sound(850);
+    if(o.kind==="jetpack")player.jump=.7;
+    else{
+     objects.forEach(c=>{
+      if(c.type==="coin"&&!c.hit)c.lane=player.lane;
+     });
+    }
+   }
+
+   else{
+    let safe=o.type==="train"?
+     player.jump>0:
+     (player.jump>0||player.slide>0);
+
+    if(!safe){
+     gameOver();
+     return;
+    }
+    o.hit=true;
+   }
+  }
+
+  if(o.type==="coin"&&!o.hit)drawCoin(o);
+  if(o.type==="train")drawTrain(o);
+  if(o.type==="barrier")drawBarrier(o);
+  if(o.type==="power")drawPower(o);
+ }
+
+ objects=objects.filter(o=>o.z<1.12&&!o.hit);
+
+ if(player.jump>0){
+  player.jump+=.065*dt;
+  if(player.jump>=1)player.jump=0;
+ }
+
+ if(player.slide>0){
+  player.slide+=.075*dt;
+  if(player.slide>=1)player.slide=0;
+ }
+
+ player.step+=.2*dt;
+ drawPlayer();
+
+ score+=Math.max(1,Math.floor(dt));
+ hud();
+
+ requestAnimationFrame(loop);
+}
+
+// Keyboard
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft")move(-1);
+ if(e.key==="ArrowRight")move(1);
+ if(e.key==="ArrowUp"||e.key===" ")jump();
+ if(e.key==="ArrowDown")slide();
+ if(e.key==="Escape")pauseGame();
+});
+
+// Mobile swipe
+let sx=0,sy=0;
+
+canvas.addEventListener("touchstart",e=>{
+ sx=e.touches[0].clientX;
+ sy=e.touches[0].clientY;
+},{passive:true});
+
+canvas.addEventListener("touchend",e=>{
+ let dx=e.changedTouches[0].clientX-sx;
+ let dy=e.changedTouches[0].clientY-sy;
+
+ if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;
+
+ if(Math.abs(dx)>Math.abs(dy)){
+  move(dx>0?1:-1);
+ }else if(dy<0){
+  jump();
+ }else{
+  slide();
+ }
+},{passive:true});
+
+background();
+drawPlayer();
+hud();
+</script>
 
 </body>
 </html>
